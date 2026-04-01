@@ -71,14 +71,94 @@ static void swap(unsigned char *a, unsigned char *b) {
  * @brief Reorganizes a subtree into a Max-heap.
  * Uses an iterative approach to protect that stack in embedded systems.
  */
-void heapify(unsigned char *ptr, int size, int i){}
+void heapify(unsigned char *ptr, int size, int i){
+    int largest = i;
+    while(1){
+        int left = 2 * i + 1;
+	int right = 2 * i + 2;
+	int currentLargest = i;
 
-void print_statistics(unsigned char *ptr, unsigned int size){}
+	if (left < size && ptr[left] > ptr[currentLargest])
+	    currentLargest = left;
 
-void print_array(unsigned char *ptr, unsigned int size){}
+	if (right < size && ptr[right] > ptr[currentLargest])
+	    currentLargest = right;
 
-unsigned char find_minimum(unsigned char *ptr, unsigned int size){}
+	if (currentLargest != i){
+	    swap(&ptr[i], &ptr[currentLargest]);
+	    i = currentLargest;
+	}
+	else {
+	    break;
+	}
+    }
+}
 
-unsigned char find_median(unsigned char *ptr, unsigned int size){}
+void print_statistics(unsigned char *ptr, unsigned int size){
+    if (ptr == NULL) return;
+    printf("\t\t Array Statistics \n");
+    printf("Minimum: %u\n", find_minimum(ptr, size));
+    printf("Maximum: %u\n", find_maximum(ptr, size));
+    printf("Mean:    %u\n", find_mean(ptr,size));
+    printf("Median:  %u\n", find_median(ptr,size));
+}
 
-void sort_array(unsigned char *ptr, unsigned int size){}
+void print_array(unsigned char *ptr, unsigned int size){
+    if (ptr == NULL) return;
+    for (int i = 0; i < size; i++){
+        printf("%3u " ,ptr[i]);
+	if ((i + 1) % 10 == 0)
+	    printf("\n");
+    }
+    printf("\n");
+}
+
+unsigned char find_minimum(unsigned char *ptr, unsigned int size){
+    if (ptr == NULL || size == 0) return 0;
+    unsigned char min = ptr[0];
+    for (int i = 1; i < size; i++){
+        if (ptr[i] < min)
+	    min = ptr[i];
+    }
+    return min;
+}
+
+unsigned char find_maximum(unsigned char *ptr, unsigned int size){
+    if (ptr == NULL || size == 0) return 0;
+    unsigned char max = ptr[0];
+    for (int i = 1; i < size; i++){
+        if (ptr[i] > max)
+	    max = ptr[i];
+    }
+    return max;
+}
+
+unsigned char find_mean(unsigned char *ptr, unsigned int size){
+    unsigned int sum =  0;
+    for (int i = 0; i < size; i++){
+        sum += ptr[i];
+    }
+    return (unsigned char)(sum / size);
+}
+
+unsigned char find_median(unsigned char *ptr, unsigned int size){
+    // make sure the array is sorted
+    sort_array(ptr, SIZE);
+
+    if (size % 2 == 0){
+        return (ptr[size / 2] + ptr[(size / 2) -1 ]) / 2;
+    }
+    else
+        return ptr[size / 2];
+}
+
+void sort_array(unsigned char *ptr, unsigned int size){
+    if (ptr ==  NULL || size == 0) return;
+    for (int i = size / 2 - 1; i >= 0; i--){
+        heapify(ptr, size, i);
+    }
+    for (int i = size - 1; i > 0; i--){
+        swap(&ptr[0], &ptr[i]);
+	heapify(ptr, i , 0);
+    }
+}
